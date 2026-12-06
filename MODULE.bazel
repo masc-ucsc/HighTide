@@ -911,7 +911,7 @@ http_archive(
 # source.  Unlike the other designs (whose upstream ships ready RTL), NVDLA
 # needs the legacy spec build run — but it reproduces byte-for-byte with modern
 # tools: system perl + the vendored pure-perl modules (designs/src/NVDLA/dev/
-# perl_lib: YAML + XML::Simple), rules_python's python3, and rules_java's JDK
+# perl_lib: YAML, XML::Simple and Capture::Tiny), rules_python's python3, and rules_java's JDK
 # (SystemC/JDK11/perl-5.10 from the retired setup.sh are NOT required).  See the
 # gen_vmod genrule in designs/src/NVDLA/BUILD.bazel.
 http_archive(

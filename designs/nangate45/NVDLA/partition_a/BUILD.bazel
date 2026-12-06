@@ -15,10 +15,10 @@ hightide_design(
         # and DECISIONS.md).
         "PRE_CTS_TCL": [":pre_cts.tcl"],
     },
+    extra_configs = {"synth": ["//designs/src/NVDLA:include_config"]},
     stage_data = {"synth": ["//designs/src/NVDLA:include"]},
     arguments = {
         "SYNTH_HIERARCHICAL": "1",
-        "VERILOG_INCLUDE_DIRS": "bazel-out/k8-fastbuild/bin/designs/src/NVDLA/vmod/include bazel-out/k8-fastbuild/bin/designs/src/NVDLA/vmod/vlibs",
         "CORE_UTILIZATION": "40",
         "PLACE_DENSITY_LB_ADDON": "0.20",
         "RTLMP_MIN_CHANNEL_SIZE": "40 40",  # was MACRO_PLACE_HALO 20 20 (halo x,y ~ channel 2x,2y)

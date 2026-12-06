@@ -30,10 +30,10 @@ hightide_design(
         #     --aside fakeram_11x128_1r1w
         "MACRO_PLACEMENT_TCL": [":macro_placement.tcl"],
     },
+    extra_configs = {"synth": ["//designs/src/NVDLA:include_config"]},
     stage_data = {"synth": ["//designs/src/NVDLA:include"]},
     arguments = {
         "SYNTH_HIERARCHICAL": "1",
-        "VERILOG_INCLUDE_DIRS": "bazel-out/k8-fastbuild/bin/designs/src/NVDLA/vmod/include bazel-out/k8-fastbuild/bin/designs/src/NVDLA/vmod/vlibs",
         "CORE_UTILIZATION": "25",
         "PLACE_DENSITY": "0.20",
         "RTLMP_MIN_CHANNEL_SIZE": "300 300",  # was MACRO_PLACE_HALO 150 150 (halo x,y ~ channel 2x,2y)

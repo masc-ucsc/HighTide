@@ -79,3 +79,47 @@ git submodule update --init bazel-orfs
 
 Then rerun the four commands above. Because the fork is rebased, pushing to `origin` needs
 `git push --force-with-lease`.
+
+## Route a LiveHD netlist with OpenROAD
+
+Set `VERILOG_FILES` in the ORFS design config to the HighTide benchmark RTL.
+Point `ORFS` at the patched ORFS checkout from HighTide's Bazel dependencies.
+Use the design's top, SDC, platform, corner and floorplan settings. For the
+HighTide defaults, set `OPENROAD_HIERARCHICAL=1` in the config and use the TC
+corner on ASAP7 unless the design overrides it.
+
+```sh
+for mapper in abc native; do
+  make -C "$ORFS/flow" -f Makefile -f "$HIGHTIDE/tools/lhd_route.mk" lhd-map-route \
+    DESIGN_CONFIG="$PWD/config.mk" WORK_HOME="$PWD/route-$mapper" \
+    LHD="$LHD" LHD_MAPPER="$mapper" OPENROAD_EXE="$OPENROAD" YOSYS_EXE="$YOSYS" NUM_CORES=8
+done
+```
+
+This runs `lhd synth --set synth.mapper=usyn --set pass.usyn.tmap=<mapper>`
+using the platform's Liberty and dont-use list. The handoff passes
+`ADDITIONAL_LIBS` to LiveHD as separate macro libraries, so mixed Liberty
+units and SRAM interfaces are preserved. It forwards `VERILOG_INCLUDE_DIRS`
+and uses the design’s `SYNTH_MEMORY_MAX_BITS` for inferred flop memories.
+For NVDLA, the Bazel targets generate include paths for the active build
+configuration. GT2n partition C resolves SRAM placements and reset exceptions
+by RTL instance path in either netlist.
+For GT2n partition C with LiveHD ABC, pass `PLACE_PINS_ARGS="-min_distance 2.0"`
+on the make command line. This spread the 797 I/O pins around the original die,
+cleared the default global-route overflow of 8,479, and reached zero detailed-route
+violations with all 65 SRAMs at their specified locations.
+For GT2n partition O with LiveHD ABC, pass `RTLMP_MIN_CHANNEL_SIZE="6 6"`
+on the make command line. At 46% utilization these channels left legal placement
+rows between the SRAMs and the design passed strict placement and detailed routing.
+To start from an existing mapped netlist, run the same make invocation with target `lhd-route` and
+`LHD_NETLIST=/absolute/path/to/netlist.v`.
+
+The handoff checks that every instance has a library or module definition,
+flattens the mapped hierarchy, and gives each constant load a physical
+tie cell. This accounts for GT2n's inactive flop set/reset pins when OpenROAD
+sizes the core. Read detailed-route DRCs from `5_2_route.json`. To include
+final timing in `6_report.json`, set `SKIP_REPORT_METRICS=0` in the design
+config. For timing-only QoR iterations on ASAP7, the make command-line
+overrides `PWR_NETS_VOLTAGES=` and `GND_NETS_VOLTAGES=` skip power-grid
+analysis while retaining SPEF extraction and timing. Use the platform voltage
+settings when measuring IR drop.

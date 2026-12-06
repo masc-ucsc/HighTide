@@ -43,17 +43,21 @@ set_false_path -from [get_ports tmc2slcg_disable_clock_gating]
 set_false_path -from [get_ports global_clk_ovr_on]
 set_false_path -from [get_ports nvdla_clk_ovr_on]
 
-# -through [get_nets ...] on q/d0 -- regs declared directly in NVDLA's p_SSYNC2DO_C_PP.v
-# primitive, not synthesis-tool-internal names, so this stays valid across yosys versions.
-# Errors loudly if a toolchain change ever makes either net disappear, instead of silently
-# dropping the false-path and reintroducing recovery/removal violations on this reset's fanout.
+# Hierarchical synthesis preserves the reset net names. With flattened LiveHD
+# partitions the RTL register name survives as a suffix of the mapped flop.
 foreach reset_sync_net {
     u_partition_c_reset.sync_reset_synced_rstn.NV_GENERIC_CELL.q
     u_partition_c_reset.sync_reset_synced_rstn.NV_GENERIC_CELL.d0
 } {
-  set net [get_nets $reset_sync_net]
+  set net [get_nets -quiet $reset_sync_net]
   if {[llength $net] == 0} {
-    error "constraint.sdc: reset synchronizer net $reset_sync_net not found -- update this false-path"
+    set pin [get_pins -quiet "*.$reset_sync_net/Q"]
+    if {[llength $pin] == 1} {
+      set net [get_nets -of_objects $pin]
+    }
+  }
+  if {[llength $net] != 1} {
+    error "Expected one reset synchronizer net for $reset_sync_net"
   }
   set_false_path -through $net
 }

@@ -8,7 +8,7 @@
 # parameterized nvdla/hw nv_small source).  The :gen_vmod genrule runs that
 # build hermetically under Bazel — replacing the retired dev/setup.sh + its
 # legacy downloads — with modern, reproducible tools: system perl + the
-# vendored pure-perl modules (dev/perl_lib: YAML + XML::Simple), rules_python's
+# vendored pure-perl modules (dev/perl_lib: YAML, XML::Simple and Capture::Tiny), rules_python's
 # python3, and rules_java's JDK (SystemC / JDK11 / perl-5.10 / python-2.7 are
 # NOT required — the output reproduces byte-for-byte).  cfgrom is swapped for
 # the pre-baked NV_NVDLA_cfgrom_REPLACE.v.
@@ -67,6 +67,14 @@ sed -i 's/^assign chn_lut_in_prdy = chn_lut_in_prdy0;$$/wire chn_lut_in_prdy0, c
 sed -i 's/^assign chn_inp_in_prdy = chn_inp_in_prdy0;$$/wire chn_inp_in_prdy0, chn_inp_out_pvld0;\\nassign chn_inp_in_prdy = chn_inp_in_prdy0;/' $(RULEDIR)/vmod/nvdla/sdp/NV_NVDLA_SDP_HLS_Y_inp_top.v
 rm -rf "$$WORK"
 """,
+)
+
+# Export the generated headers in the active Bazel output tree.
+genrule(
+    name = "include_config",
+    outs = ["include_dirs.mk"],
+    cmd = "echo 'export VERILOG_INCLUDE_DIRS = $(RULEDIR)/vmod/include $(RULEDIR)/vmod/vlibs' > $@",
+    visibility = ["//visibility:public"],
 )
 
 # Header include files (generated).
