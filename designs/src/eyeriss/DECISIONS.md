@@ -5,6 +5,28 @@ See `CLAUDE.md` (root) for the canonical upstream-bug index.
 
 Macro-heavy (GLB iact/Psum SRAM spads). Uses RTLMP for macro placement.
 
+## Full-depth memory wrappers
+
+The FakeRAM names give the logical depth. Each Liberty and LEF pair
+describes one physical bank. The old wrappers connected a full address
+to a single bank, which either failed width checking or dropped high
+address bits. The historical timing and area below used those wrappers.
+
+The generator adapts HighTide commit `7587fcf` and keeps the existing
+Slang fixups. Use `//designs/src/eyeriss:rtl_<platform>` for the matching
+bank counts. The original `:rtl` alias selects ASAP7. Writes enable only
+the addressed bank. A registered read selector tracks the synchronous
+response. On a single-port write the selector retains its last read value.
+
+On ASAP7, 121 of the 193 logical memories each require eight banks and
+72 use one bank. The resulting 1,040 physical memories need a fresh
+floorplan. Nangate45 and Sky130HD have different bank counts.
+
+Run `python3 designs/src/eyeriss/dev/check_wrappers.py --yosys /path/to/yosys`
+to check all three platforms against the Liberty buses, LEF pins and
+synchronous memory models. The test writes and reads every address.
+Same-address simultaneous read and write behavior is unspecified.
+
 ## Active workarounds (all platforms)
 
 - **`SKIP_INCREMENTAL_REPAIR` + `SKIP_LAST_GASP`** — post-GRT `repair_timing` makes only

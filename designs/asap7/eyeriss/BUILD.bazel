@@ -20,7 +20,7 @@ hightide_design(
     name = "eyeriss",
     top = "TOP",
     platform = "asap7",
-    verilog_files = ["//designs/src/eyeriss:rtl"],
+    verilog_files = ["//designs/src/eyeriss:rtl_asap7"],
     sources = {
         "SDC_FILE": [":constraint.sdc"],
         "ADDITIONAL_LEFS": [":sram_lefs"],
@@ -52,7 +52,7 @@ hightide_design(
         # SKIP_CTS_REPAIR_TIMING — keeps the rest of repair_timing active so
         # the small (~40 ps) hold violations get patched too.
         # Post-GRT repair_timing on the Psum spad/SRAM write paths makes
-        # ~5 ps of slack progress per iteration on the 193-macro design,
+        # ~5 ps of slack progress per iteration on the original 193-macro design,
         # which never converges in reasonable time.  Skip the incremental
         # + last-gasp repair passes.
         "SKIP_INCREMENTAL_REPAIR": "1",
